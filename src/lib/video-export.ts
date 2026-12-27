@@ -1351,7 +1351,20 @@ export async function createRenderSession(
             },
             fillLinearGradientColorStops: [0, bg.from, 1, bg.to],
           })
-        : new Konva.Rect({ width: pw, height: pgh, fill: bg.color })
+        : bg.type === 'gradient-blinds'
+          ? new Konva.Rect({
+              width: pw,
+              height: pgh,
+              fillLinearGradientStartPoint: { x: 0, y: 0 },
+              fillLinearGradientEndPoint: {
+                x: Math.cos((bg.angle * Math.PI) / 180) * pw,
+                y: Math.sin((bg.angle * Math.PI) / 180) * pgh,
+              },
+              fillLinearGradientColorStops: (bg.colors.length >= 2 ? bg.colors : [bg.colors[0] ?? '#7B2FF7', '#2B3BFF']).flatMap(
+                (color, idx, arr) => [idx / Math.max(1, arr.length - 1), color],
+              ),
+            })
+          : new Konva.Rect({ width: pw, height: pgh, fill: bg.color })
     bgLayer.add(bgRect)
     stage.add(bgLayer)
 

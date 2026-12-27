@@ -825,6 +825,19 @@ export function exportPageToSVG(page: PageData, designWidth: number, designHeigh
     }
     const fill = gradientRefFor({ fillGradient: bgGrad, width: W, height: H }, ctx)
     bgOut = `  <rect width="${W}" height="${H}" fill="${fill}" />`
+  } else if (page.background.type === 'gradient-blinds') {
+    const id = `bg-blinds-${ctx.defs.length}`
+    const rad = ((page.background.angle - 90) * Math.PI) / 180
+    const x1 = 50 - Math.cos(rad) * 50
+    const y1 = 50 - Math.sin(rad) * 50
+    const x2 = 50 + Math.cos(rad) * 50
+    const y2 = 50 + Math.sin(rad) * 50
+    const colors = page.background.colors.length >= 2 ? page.background.colors : [page.background.colors[0] ?? '#7B2FF7', '#2B3BFF']
+    const stops = colors
+      .map((c, i) => `<stop offset="${((i / Math.max(1, colors.length - 1)) * 100).toFixed(1)}%" stop-color="${esc(c)}" />`)
+      .join('')
+    ctx.defs.push(`<linearGradient id="${id}" x1="${x1.toFixed(1)}%" y1="${y1.toFixed(1)}%" x2="${x2.toFixed(1)}%" y2="${y2.toFixed(1)}%">${stops}</linearGradient>`)
+    bgOut = `  <rect width="${W}" height="${H}" fill="url(#${id})" />`
   }
 
   const elements = page.elements

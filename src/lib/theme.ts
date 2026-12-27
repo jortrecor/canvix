@@ -172,7 +172,9 @@ export function applyTheme(pages: PageData[], theme: Theme): PageData[] {
     const nextBackground =
       page.background.type === 'gradient'
         ? { type: 'gradient' as const, from: accent, to: accentSoft, angle: page.background.angle }
-        : { type: 'solid' as const, color: bg }
+        : page.background.type === 'gradient-blinds'
+          ? page.background
+          : { type: 'solid' as const, color: bg }
 
     const elements = (page.elements ?? []).map((el) => {
       const next: AnyElement = { ...el }

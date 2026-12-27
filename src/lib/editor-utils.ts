@@ -92,6 +92,38 @@ export const GRADIENT_PRESETS: { from: string; to: string; angle: number }[] = [
   { from: '#0FA968', to: '#FFE066', angle: 160 },
 ]
 
+/** Default Visual Wire house configuration for the Gradient Blinds animated background. */
+export const VISUAL_WIRE_GRADIENT_BLINDS = {
+  type: 'gradient-blinds' as const,
+  colors: ['#E84FE0', '#9650FA', '#7B2FF7', '#2B3BFF'],
+  blindCount: 8,
+  angle: 20,
+}
+
+export const GRADIENT_BLINDS_DEFAULTS = {
+  spotlightAnchor: { x: 0.94, y: 0.08 },
+  spotlightRadius: 2.1,
+  spotlightSoftness: 0.6,
+  spotlightOpacity: 0.95,
+  shineDirection: 'left' as const,
+  lightColor: '#ffffff',
+  shine: 0.45,
+  relief: 0.5,
+  glow: 0.65,
+  noise: 0.14,
+  sway: 0.25,
+  speed: 0.35,
+  gradientSpeed: 0.12,
+  mirrorGradient: false,
+  distortAmount: 0,
+  perspective: 0,
+  blindMinWidth: 0,
+  clickEffect: 'none' as const,
+  idle: 'drift' as const,
+  intro: false,
+  mixBlendMode: 'normal' as const,
+}
+
 // ── Graphics (filled paths authored in a 100×100 box) ────────
 
 export interface GraphicDef {

@@ -547,9 +547,17 @@ export type AnyElement =
   | PluginElement
   | ChartElement
 
+export interface GradientBlindsBackground {
+  type: 'gradient-blinds'
+  colors: string[]
+  blindCount: number
+  angle: number
+}
+
 export type Background =
   | { type: 'solid'; color: string }
   | { type: 'gradient'; from: string; to: string; angle: number }
+  | GradientBlindsBackground
 
 export interface PageData {
   id: string

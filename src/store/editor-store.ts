@@ -224,6 +224,7 @@ interface EditorState {
   appendPages: (newPages: PageData[]) => void
   setCurrentPage: (index: number) => void
   setPageBackground: (bg: Background) => void
+  setPageBackgroundLive: (bg: Background) => void
   applyTemplate: (t: TemplateDef) => void
 
   // zoom
@@ -903,6 +904,14 @@ export const useEditorStore = create<EditorState>((set, get) => ({
 
   setPageBackground: (bg) => {
     get().pushHistory()
+    const { pages, currentPage, version } = get()
+    const h = nowHlc()
+    const next = pages.map((p, i) => (i !== currentPage ? p : { ...p, background: bg, _pm: h }))
+    set({ pages: next, dirty: true, version: version + 1 })
+    emit({ kind: 'page:background', pageId: next[currentPage].id, background: bg })
+  },
+
+  setPageBackgroundLive: (bg) => {
     const { pages, currentPage, version } = get()
     const h = nowHlc()
     const next = pages.map((p, i) => (i !== currentPage ? p : { ...p, background: bg, _pm: h }))

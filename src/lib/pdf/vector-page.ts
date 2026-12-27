@@ -419,6 +419,16 @@ export class VectorPageRenderer {
         this.designH,
       )
       parts.push(`/Pattern cs ${pat} scn 0 0 ${pdfNum(this.designW)} ${pdfNum(this.designH)} re f`)
+    } else if (page.background.type === 'gradient-blinds') {
+      const colors = page.background.colors
+      const pat = this.gradientPattern(
+        { type: 'linear', from: colors[0] ?? '#7B2FF7', to: colors[colors.length - 1] ?? '#2B3BFF', angle: page.background.angle },
+        0,
+        0,
+        this.designW,
+        this.designH,
+      )
+      parts.push(`/Pattern cs ${pat} scn 0 0 ${pdfNum(this.designW)} ${pdfNum(this.designH)} re f`)
     }
     for (const el of (page.elements ?? []) as AnyElement[]) {
       if (!el || el.visible === false) continue

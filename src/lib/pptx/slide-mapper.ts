@@ -558,7 +558,7 @@ export async function mapSlide(
   const background =
     page.background.type === 'gradient'
       ? `<p:bg><p:bgPr>${gradFillXml(page.background, 1)}<a:effectLst/></p:bgPr></p:bg>`
-      : `<p:bg><p:bgPr>${solidFill(page.background.type === 'solid' ? page.background.color : '#FFFFFF')}<a:effectLst/></p:bgPr></p:bg>`
+      : `<p:bg><p:bgPr>${solidFill(page.background.type === 'solid' ? page.background.color : page.background.type === 'gradient-blinds' ? (page.background.colors[0] ?? '#7B2FF7') : '#FFFFFF')}<a:effectLst/></p:bgPr></p:bg>`
 
   void designW
   void designH

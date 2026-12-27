@@ -5,8 +5,9 @@ import type Konva from 'konva'
 import { Group, Layer, Line, Rect, Stage, Transformer } from 'react-konva'
 import type { KonvaEventObject } from 'konva/lib/Node'
 import { useEditorStore, currentPageData } from '@/store/editor-store'
-import { gradientProps, computeSnap, clamp, pageSize, type GuideLine } from '@/lib/editor-utils'
+import { gradientProps, computeSnap, clamp, pageSize, GRADIENT_BLINDS_DEFAULTS, type GuideLine } from '@/lib/editor-utils'
 import { canvasBridge } from './canvas-bridge'
+import GradientBlinds, { type GradientBlindsFrameState } from '@/components/react-bits/GradientBlinds'
 import { ElementNode } from './element-node'
 import { Rulers } from './rulers'
 import type { TextElement } from '@/lib/types'
@@ -226,16 +227,24 @@ export default function CanvasStage() {
   }, [containerSize.w, containerSize.h, pw, ph, fitToScreen])
 
   // ── bridge registration ────────────────────────────────────
+  const bgFrameRef = useRef<GradientBlindsFrameState | null>(null)
+  const pageBgRef = useRef(page.background)
+  pageBgRef.current = page.background
+
   useEffect(() => {
     canvasBridge.stage = stageRef.current
     canvasBridge.layer = layerRef.current
     canvasBridge.pageWidth = pw
     canvasBridge.pageHeight = ph
     canvasBridge.fitToScreen = fitToScreen
+    canvasBridge.getBackground = () => pageBgRef.current
+    canvasBridge.getBgFrameState = () => bgFrameRef.current
     return () => {
       canvasBridge.stage = null
       canvasBridge.layer = null
       canvasBridge.fitToScreen = null
+      canvasBridge.getBackground = null
+      canvasBridge.getBgFrameState = null
     }
   }, [pw, ph, fitToScreen])
 
@@ -865,7 +874,11 @@ export default function CanvasStage() {
   // ── render ─────────────────────────────────────────────────
   const bg = page.background
   const bgProps =
-    bg.type === 'gradient' ? gradientProps(bg.from, bg.to, bg.angle, pw, ph) : { fill: bg.color }
+    bg.type === 'gradient'
+      ? gradientProps(bg.from, bg.to, bg.angle, pw, ph)
+      : bg.type === 'solid'
+        ? { fill: bg.color }
+        : { fill: 'transparent' }
 
   const editingText = editingTextId ? (page.elements.find((e) => e.id === editingTextId) as TextElement | undefined) : undefined
 
@@ -955,6 +968,28 @@ export default function CanvasStage() {
       className="relative w-full h-full overflow-hidden"
       style={{ touchAction: 'none', cursor: tool === 'draw' && editingMode === 'editing' ? 'crosshair' : editingMode === 'viewing' ? 'default' : undefined }}
     >
+      {containerSize.w > 0 && bg.type === 'gradient-blinds' && (
+        <div
+          className="absolute overflow-hidden pointer-events-none"
+          style={{
+            left: pan.x,
+            top: pan.y,
+            width: pw * zoom,
+            height: ph * zoom,
+            backgroundColor: bg.colors[bg.colors.length - 1] ?? '#2B3BFF',
+          }}
+          aria-hidden="true"
+        >
+          <GradientBlinds
+            {...GRADIENT_BLINDS_DEFAULTS}
+            gradientColors={bg.colors}
+            blindCount={bg.blindCount}
+            angle={bg.angle}
+            interactive={false}
+            frameStateRef={bgFrameRef}
+          />
+        </div>
+      )}
       {containerSize.w > 0 && (
         <Stage
           ref={stageRef}

@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import type Konva from 'konva'
 import { Layer, Rect, Stage } from 'react-konva'
 import type { AudioElement, PageData, VideoElement } from '@/lib/types'
-import { gradientProps, pageSize } from '@/lib/editor-utils'
+import { gradientProps, pageSize, GRADIENT_BLINDS_DEFAULTS } from '@/lib/editor-utils'
+import GradientBlinds from '@/components/react-bits/GradientBlinds'
 import { animateElementAt, pageAnimationDuration } from '@/lib/animations'
 import { beatEnvelopeAt, beatSourceOf } from '@/lib/media/beat-detect'
 import { playSfx } from '@/lib/sfx'
@@ -65,7 +66,9 @@ export default function PreviewStage({ page, designWidth, designHeight, animated
   const bgProps =
     bg.type === 'gradient'
       ? gradientProps(bg.from, bg.to, bg.angle, pw, ph)
-      : { fill: bg.color }
+      : bg.type === 'solid'
+        ? { fill: bg.color }
+        : { fill: 'transparent' }
 
   // ── v0.5: element animation playback (rAF timeline over Konva nodes) ──
   const hasAnimations = animated && page.elements.some((e) => e.animation && e.animation.kind !== 'none')
@@ -312,7 +315,29 @@ export default function PreviewStage({ page, designWidth, designHeight, animated
   }, [page, animated, reduceMotion, playKey, stageReady])
 
   return (
-    <div ref={containerRef} className="w-full h-full overflow-hidden" data-testid="preview-stage">
+    <div ref={containerRef} className="relative w-full h-full overflow-hidden" data-testid="preview-stage">
+      {scale > 0 && bg.type === 'gradient-blinds' && (
+        <div
+          className="absolute overflow-hidden pointer-events-none"
+          style={{
+            left: offsetX,
+            top: offsetY,
+            width: pw * scale,
+            height: ph * scale,
+            backgroundColor: bg.colors[bg.colors.length - 1] ?? '#2B3BFF',
+          }}
+          aria-hidden="true"
+        >
+          <GradientBlinds
+            {...GRADIENT_BLINDS_DEFAULTS}
+            gradientColors={bg.colors}
+            blindCount={bg.blindCount}
+            angle={bg.angle}
+            paused={!animated || reduceMotion}
+            interactive={false}
+          />
+        </div>
+      )}
       {scale > 0 && (
         <Stage ref={stageRef} width={size.w} height={size.h}>
           <Layer listening={false} x={offsetX} y={offsetY} scale={{ x: scale, y: scale }}>

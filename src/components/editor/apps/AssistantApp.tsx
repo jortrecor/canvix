@@ -222,6 +222,8 @@ function buildDesignContext() {
     // gradient: report the top-of-list stop; per-text backdrops still
     // handle cards, and the audit treats it as the page base
     backgroundHex = bg.from.startsWith('#') ? bg.from.toLowerCase() : `#${bg.from}`.toLowerCase()
+  } else if (bg?.type === 'gradient-blinds' && bg.colors[0] && /^#?[0-9a-f]{6}$/i.test(bg.colors[0])) {
+    backgroundHex = bg.colors[0].startsWith('#') ? bg.colors[0].toLowerCase() : `#${bg.colors[0]}`.toLowerCase()
   }
 
   return {
@@ -294,6 +296,9 @@ function computeBriefValidation(brief: DesignBrief): { satisfied: boolean; unmet
   if (page?.background?.type === 'gradient') {
     colors.add(page.background.from.toLowerCase())
     colors.add(page.background.to.toLowerCase())
+  }
+  if (page?.background?.type === 'gradient-blinds') {
+    for (const c of page.background.colors) colors.add(c.toLowerCase())
   }
   const elements = els.slice(0, 120).map((e) => ({
     type: e.type,
